@@ -80,6 +80,96 @@ export const api = axios.create({
   },
 });
 
+const DEMO_TOKEN = 'eventz-demo-token';
+
+const demoAdapter: AxiosAdapter = (config) => {
+  const method = (config.method ?? 'get').toLowerCase();
+  const url = (config.url ?? '').toLowerCase();
+  const isUserDemo = getStoredToken() === DEMO_TOKEN &&
+    localStorage.getItem(AUTH_USER_KEY)?.includes('"role":"user"');
+
+  if (method !== 'get' && isUserDemo) {
+    return Promise.reject({
+      config,
+      response: {
+        status: 403,
+        statusText: 'Forbidden',
+        data: { error: 'Write operations are disabled in the demo user account.' },
+        headers: {},
+      },
+      message: 'Write operations are disabled in the demo user account.',
+    });
+  }
+
+  let data: any = { success: true };
+
+  if (url.includes('/auth/me')) {
+    data = {
+      user: {
+        id: 'demo-admin',
+        name: 'Demo Admin',
+        email: 'admin@demo.eventz',
+        role: 'admin',
+        status: 'approved',
+      },
+    };
+  } else if (url.includes('/auth/admin/pending')) {
+    data = { pending: [] };
+  } else if (url.includes('/dashboard/stats')) {
+    data = { totalEvents: 8, activeParticipants: 124, noShows: 9, blocklistedParticipants: 6 };
+  } else if (url.includes('/dashboard/overview') || url.includes('/dashboard/summary')) {
+    data = {
+      lastEvent: {
+        name: 'Community Tech Meetup',
+        date: '2026-12-18',
+        participantCount: 42,
+        attendanceCount: 36,
+        noShowCount: 6,
+        blocklistedInEvent: 1,
+      },
+      lastUpdated: new Date().toISOString(),
+    };
+  } else if (url.includes('/events')) {
+    data = [
+      { id: 'demo-event-1', name: 'Community Tech Meetup', date: '2026-12-18T18:00:00Z', location: 'Innovation Hub', description: 'Monthly community meetup', created_at: '2026-12-01T10:00:00Z' },
+      { id: 'demo-event-2', name: 'Design Systems Workshop', date: '2026-12-22T15:00:00Z', location: 'Design Lab', description: 'Hands-on workshop', created_at: '2026-12-02T10:00:00Z' },
+      { id: 'demo-event-3', name: 'Year-end Social', date: '2026-12-30T19:00:00Z', location: 'The Loft', description: 'Team celebration', created_at: '2026-12-05T10:00:00Z' },
+    ];
+  } else if (url.includes('/participants')) {
+    data = [
+      { id: 'demo-participant-1', name: 'Aisha Khan', email: 'aisha@example.com', phone: '+1 555 0101', status: 'active' },
+      { id: 'demo-participant-2', name: 'Marcus Lee', email: 'marcus@example.com', phone: '+1 555 0102', status: 'active' },
+      { id: 'demo-participant-3', name: 'Priya Shah', email: 'priya@example.com', phone: '+1 555 0103', status: 'blocklisted' },
+    ];
+  } else if (url.includes('/attendance')) {
+    data = [
+      { id: 'demo-attendance-1', participant_name: 'Aisha Khan', event_name: 'Community Tech Meetup', status: 'present' },
+      { id: 'demo-attendance-2', participant_name: 'Marcus Lee', event_name: 'Community Tech Meetup', status: 'absent' },
+    ];
+  } else if (url.includes('/no-shows')) {
+    data = [
+      { id: 'demo-noshow-1', participant_name: 'Marcus Lee', event_name: 'Community Tech Meetup', no_show_count: 2 },
+    ];
+  } else if (url.includes('/blocklist')) {
+    data = [
+      { id: 'demo-block-1', participant_name: 'Priya Shah', reason: 'Repeated no-shows', created_at: '2026-12-10T12:00:00Z' },
+    ];
+  } else if (url.includes('/settings')) {
+    data = { no_show_limit: 2, auto_block_enabled: true };
+  } else if (method !== 'get') {
+    data = { success: true, message: 'Demo change completed successfully' };
+  }
+
+  return Promise.resolve({
+    data: { success: true, data, timestamp: new Date().toISOString() },
+    status: 200,
+    statusText: 'OK',
+    headers: {},
+    config,
+    request: {},
+  });
+};
+
 // Authentication API
 export const authAPI = {
   login: (data: { email: string; password: string; mode?: 'admin' | 'user' }) => api.post('/auth/login', data),
@@ -97,6 +187,10 @@ api.interceptors.request.use((config: InternalAxiosRequestConfig) => {
   if (token) {
     cachedConfig.headers = cachedConfig.headers ?? {};
     (cachedConfig.headers as Record<string, string>).Authorization = `Bearer ${token}`;
+  }
+
+  if (token === DEMO_TOKEN) {
+    cachedConfig.adapter = demoAdapter;
   }
 
   const method = (cachedConfig.method ?? 'get').toLowerCase();
@@ -239,7 +333,7 @@ api.interceptors.response.use(
   },
   (error) => {
     const status = error.response?.status;
-    if (status === 401 || status === 403) {
+    if ((status === 401 || status === 403) && getStoredToken() !== DEMO_TOKEN) {
       clearStoredAuth();
     }
 

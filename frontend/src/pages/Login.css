@@ -360,6 +360,60 @@
   accent-color: var(--neon-cyan);
 }
 
+.demo-login {
+  margin-top: var(--spacing-lg);
+  padding-top: var(--spacing-lg);
+  border-top: 1px solid var(--border-color);
+}
+
+.demo-login-label {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+  color: var(--text-primary);
+  font-size: 0.88rem;
+  font-weight: 700;
+}
+
+.demo-login-label small {
+  color: var(--text-secondary);
+  font-size: 0.72rem;
+  font-weight: 400;
+}
+
+.demo-login-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.demo-login-actions button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 42px;
+  border: 1px solid rgba(0, 217, 255, 0.22);
+  border-radius: var(--radius-md);
+  background: rgba(0, 217, 255, 0.07);
+  color: var(--text-primary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.demo-login-actions button:hover:not(:disabled) {
+  border-color: var(--neon-cyan);
+  background: rgba(0, 217, 255, 0.12);
+  transform: translateY(-1px);
+}
+
+.demo-login-actions button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
 /* ---------- FOOTER ---------- */
 
 .login-footer {

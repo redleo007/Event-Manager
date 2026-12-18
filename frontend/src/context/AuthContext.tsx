@@ -21,11 +21,13 @@ interface AuthContextValue {
   token: string | null;
   loading: boolean;
   error: string | null;
+  isDemo: boolean;
   isAdmin: boolean;
   isReadOnlyUser: boolean;
   canWrite: boolean;
   login: (payload: { email: string; password: string; mode?: AuthRole }) => Promise<AuthUser>;
   signup: (payload: { name: string; email: string; password: string; confirmPassword: string; role?: AuthRole }) => Promise<SignupResult>;
+  loginDemo: (role: AuthRole) => void;
   logout: () => void;
   refreshUser: () => Promise<void>;
 }
@@ -52,6 +54,17 @@ const clearAuth = () => {
   localStorage.removeItem(AUTH_USER_KEY);
 };
 
+const DEMO_TOKEN = 'eventz-demo-token';
+
+const demoUser = (role: AuthRole): AuthUser => ({
+  id: role === 'admin' ? 'demo-admin' : 'demo-user',
+  name: role === 'admin' ? 'Demo Admin' : 'Demo User',
+  email: role === 'admin' ? 'admin@demo.eventz' : 'user@demo.eventz',
+  role,
+  status: 'approved',
+  approved_at: new Date().toISOString(),
+});
+
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [token, setToken] = useState<string | null>(() => {
     try {
@@ -70,9 +83,20 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setToken(null);
   };
 
+  const loginDemo = (role: AuthRole) => {
+    const nextUser = demoUser(role);
+    persistAuth(DEMO_TOKEN, nextUser);
+    setToken(DEMO_TOKEN);
+    setUser(nextUser);
+  };
+
   const refreshUser = async () => {
     if (!token) {
       setUser(null);
+      return;
+    }
+
+    if (token === DEMO_TOKEN) {
       return;
     }
 
@@ -93,6 +117,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (!token) {
         setLoading(false);
         setUser(null);
+        return;
+      }
+
+      if (token === DEMO_TOKEN) {
+        setLoading(false);
         return;
       }
 
@@ -165,11 +194,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       token,
       loading,
       error,
+      isDemo: token === DEMO_TOKEN,
       isAdmin: Boolean(user && user.role === 'admin' && user.status === 'approved'),
       isReadOnlyUser: Boolean(user && user.role === 'user'),
       canWrite: Boolean(user && user.role === 'admin' && user.status === 'approved'),
       login,
       signup,
+      loginDemo,
       logout,
       refreshUser,
     }),

@@ -101,7 +101,7 @@ const extractPendingAdmins = (payload: any) => {
 };
 
 export function Layout({ children, onLogout }: LayoutProps) {
-  const { user } = useAuth();
+  const { user, isDemo } = useAuth();
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [pendingAdmins, setPendingAdmins] = useState<{ id: string; name: string; email: string; created_at?: string }[]>([]);
@@ -198,6 +198,17 @@ export function Layout({ children, onLogout }: LayoutProps) {
         <Sidebar isOpen={sidebarOpen} isCollapsed={sidebarCollapsed} onClose={handleSidebarClose} />
         <main className="main-content">
           <div className="container">
+            {isDemo && (
+              <div className="demo-mode-banner" role="status">
+                <span className="demo-mode-dot" />
+                <strong>Demo mode</strong>
+                <span>
+                  {user?.role === 'admin'
+                    ? 'Admin access with demo data'
+                    : 'Read-only user access with demo data'}
+                </span>
+              </div>
+            )}
             {user?.role === 'admin' && adminApprovalsOpen && (
               <div className="admin-approvals-banner">
                 <div className="admin-approvals-header">

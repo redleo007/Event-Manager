@@ -199,6 +199,31 @@ html, body {
   max-width: min(1440px, 96vw);
   width: 100%;
   padding: clamp(var(--spacing-lg), 3vw, var(--spacing-2xl));
+}
+
+.demo-mode-banner {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: var(--spacing-lg);
+  padding: 10px 12px;
+  border: 1px solid rgba(0, 217, 255, 0.22);
+  border-radius: var(--radius-md);
+  background: rgba(0, 217, 255, 0.07);
+  color: var(--text-secondary);
+  font-size: 0.82rem;
+}
+
+.demo-mode-banner strong {
+  color: var(--neon-cyan);
+}
+
+.demo-mode-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--neon-cyan);
+  box-shadow: 0 0 10px rgba(0, 217, 255, 0.7);
   box-sizing: border-box;
   margin: 0 auto;
 }

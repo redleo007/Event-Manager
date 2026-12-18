@@ -7,7 +7,7 @@ type LoginMode = 'login' | 'signup';
 type LoginRole = 'admin' | 'user';
 
 export function Login() {
-  const { login, signup } = useAuth();
+  const { login, signup, loginDemo } = useAuth();
 
   const [mode, setMode] = useState<LoginMode>('login');
   const [loginRole, setLoginRole] = useState<LoginRole>('admin');
@@ -305,6 +305,25 @@ export function Login() {
                 Admin sign-ups start as pending and must be approved by an existing admin. Users are approved automatically with read-only access.
               </p>
             </form>
+          )}
+
+          {mode === 'login' && (
+            <div className="demo-login">
+              <div className="demo-login-label">
+                <span>Quick demo</span>
+                <small>No account or setup required</small>
+              </div>
+              <div className="demo-login-actions">
+                <button type="button" onClick={() => loginDemo('admin')} disabled={loading}>
+                  <Icon name="lock" alt="Admin demo" sizePx={16} />
+                  Demo Admin
+                </button>
+                <button type="button" onClick={() => loginDemo('user')} disabled={loading}>
+                  <Icon name="user" alt="User demo" sizePx={16} />
+                  Demo User
+                </button>
+              </div>
+            </div>
           )}
         </div>
 
